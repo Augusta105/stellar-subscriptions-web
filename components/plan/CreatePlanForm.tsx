@@ -21,6 +21,7 @@ interface TokenSelection {
 }
 
 const DEFAULT_CHARGES = 12;
+const MAX_PERIOD_DAYS = Math.floor(0xffff_ffff / 17_280);
 
 export function CreatePlanForm({ onCreated }: CreatePlanFormProps) {
   const [token, setToken] = useState<TokenSelection>({
@@ -60,7 +61,7 @@ export function CreatePlanForm({ onCreated }: CreatePlanFormProps) {
     const trimmed = periodInput.trim();
     if (!/^\d+$/.test(trimmed)) return null;
     const value = Number(trimmed);
-    if (!Number.isSafeInteger(value) || value <= 0) return null;
+    if (!Number.isSafeInteger(value) || value <= 0 || value > MAX_PERIOD_DAYS) return null;
     return value;
   }, [periodInput]);
 
@@ -113,7 +114,7 @@ export function CreatePlanForm({ onCreated }: CreatePlanFormProps) {
       return;
     }
     if (periodDays === null) {
-      setFormError('Enter a billing period of at least one day.');
+      setFormError(`Enter a billing period from 1 to ${MAX_PERIOD_DAYS} days.`);
       return;
     }
     if (defaultCap === null) {
@@ -232,13 +233,17 @@ export function CreatePlanForm({ onCreated }: CreatePlanFormProps) {
         <input
           id="period"
           type="number"
+          max={MAX_PERIOD_DAYS}
           min={1}
           step={1}
+          aria-describedby="period-limit"
           value={periodInput}
           onChange={(e) => setPeriodInput(e.target.value)}
           className="rounded-md border px-3 py-2 text-sm"
         />
       </div>
+
+      <p id="period-limit" className="text-xs text-gray-600">Maximum {MAX_PERIOD_DAYS} days; the contract interval must fit in u32 ledgers.</p>
 
       <div className="rounded-md border bg-gray-50 p-3 text-sm">
         <div className="flex justify-between">
