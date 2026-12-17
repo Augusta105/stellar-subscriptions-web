@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TxProgress } from '@/components/ui/TxProgress';
 import { TokenSelect } from '@/components/plan/TokenSelect';
+import { parseAmount, formatAmount } from '@/lib/format';
 import { useTx } from '@/hooks/useTx';
 import { useWallet } from '@/hooks/useWallet';
 import { invalidatePlans } from '@/hooks/usePlans';
@@ -20,29 +21,6 @@ interface TokenSelection {
 }
 
 const DEFAULT_CHARGES = 12;
-
-function formatAmount(raw: bigint, decimals: number): string {
-  if (decimals <= 0) return raw.toString();
-  const negative = raw < 0n;
-  const abs = negative ? -raw : raw;
-  const base = 10n ** BigInt(decimals);
-  const whole = abs / base;
-  const frac = abs % base;
-  const fracStr = frac.toString().padStart(decimals, '0').replace(/0+$/, '');
-  const sign = negative ? '-' : '';
-  return fracStr.length > 0 ? `${sign}${whole}.${fracStr}` : `${sign}${whole}`;
-}
-
-function parseAmount(input: string, decimals: number): bigint | null {
-  const trimmed = input.trim();
-  if (trimmed === '') return null;
-  if (!/^\d*\.?\d*$/.test(trimmed)) return null;
-  const [wholePart, fracPart = ''] = trimmed.split('.');
-  if (fracPart.length > decimals) return null;
-  const whole = wholePart === '' ? 0n : BigInt(wholePart);
-  const frac = fracPart === '' ? 0n : BigInt(fracPart.padEnd(decimals, '0'));
-  return whole * 10n ** BigInt(decimals) + frac;
-}
 
 export function CreatePlanForm({ onCreated }: CreatePlanFormProps) {
   const [token, setToken] = useState<TokenSelection>({

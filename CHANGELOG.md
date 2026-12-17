@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- reuse shared amount parsing and formatting. (#395)
+
+### Fixed
+
 - use the connected wallet as the merchant. (#394)
 
 ### Fixed
