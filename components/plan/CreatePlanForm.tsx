@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { TxProgress } from '@/components/ui/TxProgress';
 import { TokenSelect } from '@/components/plan/TokenSelect';
 import { useTx } from '@/hooks/useTx';
+import { useWallet } from '@/hooks/useWallet';
 import { invalidatePlans } from '@/hooks/usePlans';
 import { createPlan, nativeTokenId, type TokenInfo } from '@/lib/contracts';
 
@@ -52,7 +53,7 @@ export function CreatePlanForm({ onCreated }: CreatePlanFormProps) {
   const [amountInput, setAmountInput] = useState('');
   const [chargesInput, setChargesInput] = useState(String(DEFAULT_CHARGES));
   const [periodInput, setPeriodInput] = useState('30');
-  const [merchant, setMerchant] = useState('');
+  const { address } = useWallet();
   const [formError, setFormError] = useState<string | null>(null);
 
   const { run, phase, error, reset } = useTx();
@@ -108,7 +109,7 @@ export function CreatePlanForm({ onCreated }: CreatePlanFormProps) {
     amountPerPeriod > 0n &&
     charges !== null &&
     periodDays !== null &&
-    merchant.trim() !== '' &&
+    address !== null &&
     !capTooSmall &&
     phase !== 'signing' &&
     phase !== 'submitting';
@@ -145,10 +146,7 @@ export function CreatePlanForm({ onCreated }: CreatePlanFormProps) {
       setFormError('Cap must cover at least one charge');
       return;
     }
-    if (merchant.trim() === '') {
-      setFormError('Enter the merchant address that will receive charges.');
-      return;
-    }
+
 
     try {
       const result = await run((ctx) =>
@@ -209,19 +207,7 @@ export function CreatePlanForm({ onCreated }: CreatePlanFormProps) {
         </p>
       )}
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="merchant" className="text-sm font-medium">
-          Merchant address
-        </label>
-        <input
-          id="merchant"
-          type="text"
-          value={merchant}
-          onChange={(e) => setMerchant(e.target.value)}
-          placeholder="G..."
-          className="rounded-md border px-3 py-2 font-mono text-sm"
-        />
-      </div>
+      <p className="text-sm">Merchant (connected wallet): <span className="font-mono">{address ?? 'Connect your wallet'}</span></p>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="amount" className="text-sm font-medium">
