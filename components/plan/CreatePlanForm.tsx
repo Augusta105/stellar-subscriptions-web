@@ -184,7 +184,7 @@ export function CreatePlanForm({ onCreated }: CreatePlanFormProps) {
             setToken({
               tokenId: selection.tokenId,
               info: selection.info,
-              error: selection.error,
+              error: selection.invalid ? 'Not a valid token contract id.' : selection.unreadable ? 'This token could not be read.' : null,
             })
           }
         />
